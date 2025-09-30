@@ -1,0 +1,206 @@
+{
+  "examples": {
+    "raw_data_format": {
+      "description": "原始数据格式 - 直接推送数据库查询结果",
+      "sample_data": {
+        "id": 123,
+        "name": "张三",
+        "age": 25,
+        "email": "zhangsan@example.com",
+        "status": "active",
+        "created_at": "2024-01-01T10:00:00",
+        "updated_at": "2024-01-01T10:00:00"
+      }
+    },
+    
+    "custom_json_format": {
+      "description": "自定义JSON格式 - 使用模板转换",
+      "template": {
+        "id": "${id}",
+        "name": "${name}",
+        "timestamp": "${timestamp()}",
+        "data": {
+          "value": "${age}",
+          "status": "${status}"
+        },
+        "metadata": {
+          "source": "database",
+          "processed_at": "${dateFormat()}",
+          "created_time": "${timestamp()}"
+        }
+      },
+      "transformed_data": {
+        "id": "123",
+        "name": "张三",
+        "timestamp": "1704067200000",
+        "data": {
+          "value": "25",
+          "status": "active"
+        },
+        "metadata": {
+          "source": "database",
+          "processed_at": "2024-01-01 10:00:00",
+          "created_time": "1704067200000"
+        }
+      }
+    },
+    
+    "event_format": {
+      "description": "事件格式 - 适合事件驱动架构",
+      "template": {
+        "event_id": "${id}",
+        "event_type": "user_update",
+        "event_time": "${timestamp()}",
+        "event_data": {
+          "user_id": "${id}",
+          "user_name": "${name}",
+          "user_age": "${age}",
+          "user_status": "${status}"
+        },
+        "event_metadata": {
+          "source": "scheduled_task",
+          "processed_at": "${dateFormat()}",
+          "version": "1.0"
+        }
+      },
+      "transformed_data": {
+        "event_id": "123",
+        "event_type": "user_update",
+        "event_time": "1704067200000",
+        "event_data": {
+          "user_id": "123",
+          "user_name": "张三",
+          "user_age": "25",
+          "user_status": "active"
+        },
+        "event_metadata": {
+          "source": "scheduled_task",
+          "processed_at": "2024-01-01 10:00:00",
+          "version": "1.0"
+        }
+      }
+    },
+    
+    "iot_format": {
+      "description": "物联网数据格式 - 适合传感器数据",
+      "template": {
+        "device_id": "${device_id}",
+        "sensor_type": "${sensor_type}",
+        "timestamp": "${timestamp()}",
+        "measurements": {
+          "temperature": "${temperature}",
+          "humidity": "${humidity}",
+          "pressure": "${pressure}"
+        },
+        "location": {
+          "latitude": "${latitude}",
+          "longitude": "${longitude}"
+        },
+        "metadata": {
+          "data_source": "iot_sensor",
+          "collected_at": "${dateFormat()}",
+          "data_quality": "good"
+        }
+      },
+      "transformed_data": {
+        "device_id": "sensor_001",
+        "sensor_type": "environmental",
+        "timestamp": "1704067200000",
+        "measurements": {
+          "temperature": "23.5",
+          "humidity": "65.2",
+          "pressure": "1013.25"
+        },
+        "location": {
+          "latitude": "39.9042",
+          "longitude": "116.4074"
+        },
+        "metadata": {
+          "data_source": "iot_sensor",
+          "collected_at": "2024-01-01 10:00:00",
+          "data_quality": "good"
+        }
+      }
+    },
+    
+    "business_format": {
+      "description": "业务数据格式 - 适合业务系统集成",
+      "template": {
+        "business_id": "${id}",
+        "business_name": "${name}",
+        "business_type": "${type}",
+        "timestamp": "${timestamp()}",
+        "business_data": {
+          "amount": "${amount}",
+          "currency": "${currency}",
+          "status": "${status}"
+        },
+        "business_metadata": {
+          "source_system": "database",
+          "processed_at": "${dateFormat()}",
+          "business_unit": "finance",
+          "data_version": "1.0"
+        }
+      },
+      "transformed_data": {
+        "business_id": "123",
+        "business_name": "订单处理",
+        "business_type": "transaction",
+        "timestamp": "1704067200000",
+        "business_data": {
+          "amount": "1000.00",
+          "currency": "CNY",
+          "status": "completed"
+        },
+        "business_metadata": {
+          "source_system": "database",
+          "processed_at": "2024-01-01 10:00:00",
+          "business_unit": "finance",
+          "data_version": "1.0"
+        }
+      }
+    }
+  },
+  
+  "timestamp_functions": {
+    "description": "支持的时间戳函数",
+    "functions": [
+      {
+        "name": "timestamp()",
+        "format": "${timestamp()}",
+        "example": "1704067200000",
+        "description": "13位毫秒时间戳"
+      },
+      {
+        "name": "now()",
+        "format": "${now()}",
+        "example": "1704067200000",
+        "description": "与timestamp()相同"
+      },
+      {
+        "name": "date()",
+        "format": "${date()}",
+        "example": "2024-01-01T10:00:00",
+        "description": "ISO格式日期时间"
+      },
+      {
+        "name": "dateFormat()",
+        "format": "${dateFormat()}",
+        "example": "2024-01-01 10:00:00",
+        "description": "格式化日期时间"
+      }
+    ]
+  },
+  
+  "best_practices": {
+    "description": "最佳实践建议",
+    "recommendations": [
+      "使用清晰的数据结构组织信息",
+      "添加时间戳标记数据处理时间",
+      "包含数据来源和处理信息",
+      "使用有意义的字段名称",
+      "保持数据格式的一致性",
+      "考虑下游系统的数据需求"
+    ]
+  }
+}

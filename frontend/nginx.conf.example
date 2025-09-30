@@ -1,0 +1,106 @@
+user nginx;
+worker_processes auto;
+
+error_log /var/log/nginx/error.log warn;
+pid /var/run/nginx.pid;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+                    '$status $body_bytes_sent "$http_referer" '
+                    '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log /var/log/nginx/access.log main;
+
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    types_hash_max_size 2048;
+
+    # 启用 gzip 压缩
+    gzip on;
+    gzip_disable "msie6";
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_buffers 16 8k;
+    gzip_http_version 1.1;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+
+    # 前端应用服务
+    server {
+        listen 80;
+        # 请替换为您的域名
+        server_name yourapp.example.com;
+        
+        # 应用根目录，请替换为您的实际部署路径
+        root /usr/share/nginx/html;
+        index index.html;
+
+        # 安全相关头信息
+        add_header X-Frame-Options "SAMEORIGIN";
+        add_header X-XSS-Protection "1; mode=block";
+        add_header X-Content-Type-Options "nosniff";
+
+        # 设置 CORS 相关头信息
+        add_header 'Access-Control-Allow-Origin' '*';
+        add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS, PUT, DELETE';
+        add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization';
+        add_header 'Access-Control-Allow-Credentials' 'true';
+
+        # 前端路由处理
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        # 代理到 DolphinScheduler API
+        location /dolphinscheduler/ {
+            proxy_pass http://dolphinscheduler.5gfusion.com/dolphinscheduler/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            
+            # 启用 cookie 传递
+            proxy_cookie_domain dolphinscheduler.5gfusion.com $host;
+            proxy_cookie_path /dolphinscheduler /dolphinscheduler;
+            
+            # 处理跨域预检请求
+            if ($request_method = 'OPTIONS') {
+                add_header 'Access-Control-Allow-Origin' '*';
+                add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS, PUT, DELETE';
+                add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization';
+                add_header 'Access-Control-Allow-Credentials' 'true';
+                add_header 'Access-Control-Max-Age' 1728000;
+                add_header 'Content-Type' 'text/plain charset=UTF-8';
+                add_header 'Content-Length' 0;
+                return 204;
+            }
+        }
+        
+        # 处理静态资源
+        location ~* \.(jpg|jpeg|png|gif|ico|css|js|pdf|txt)$ {
+            expires 30d;
+            add_header Cache-Control "public, no-transform";
+        }
+    }
+
+    # 如果需要配置 HTTPS，可以添加如下配置
+    # server {
+    #     listen 443 ssl;
+    #     server_name yourapp.example.com;
+    #
+    #     ssl_certificate /path/to/cert.pem;
+    #     ssl_certificate_key /path/to/key.pem;
+    #
+    #     # 其他配置与上面的 HTTP 服务器块相同
+    #     # ...
+    # }
+} 
